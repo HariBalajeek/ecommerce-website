@@ -1,4 +1,4 @@
-import { localMediaStorage } from "./media-storage.js";
+import { localMediaStorage, type MediaStorage } from "./media-storage.js";
 import { Router } from "express";
 import { z } from "zod";
 import { createHash } from "node:crypto";
@@ -45,7 +45,11 @@ const permissionGroup = (kind: Taxonomy) =>
 const mediaKey = z.string().regex(/^[a-f0-9]{64}\.(png|jpg|webp)$/);
 const mediaPath = (key: string) => `/api/v1/shop/media/${key}`;
 
-export async function storeImage(bytes: Buffer, name: string) {
+export async function storeImage(
+  bytes: Buffer,
+  name: string,
+  storage: MediaStorage = localMediaStorage(),
+) {
   const png =
     bytes
       .subarray(0, 8)
@@ -72,7 +76,7 @@ export async function storeImage(bytes: Buffer, name: string) {
     );
   const mime = ext === "jpg" ? "image/jpeg" : `image/${ext}`;
   const key = `${createHash("sha256").update(bytes).digest("hex")}.${ext}`;
-  await localMediaStorage().put(key, bytes);
+  await storage.put(key, bytes);
   const saved = await Media.findOneAndUpdate(
     { key },
     { $setOnInsert: { key, mime, name, size: bytes.length } },
@@ -82,24 +86,20 @@ export async function storeImage(bytes: Buffer, name: string) {
   return { ...row(saved), url: mediaPath(key) };
 }
 
-export function publicMediaRoutes() {
+export function publicMediaRoutes(storage: MediaStorage) {
   const router = Router();
   router.get("/:key", async (request, response) => {
     const key = parse(mediaKey, request.params.key);
     const media = await Media.findOne({ key });
     if (!media) throw missing();
+    const bytes = await storage.read(key);
+    if (!bytes) throw missing();
     response.type(media.mime).set({
       "Cross-Origin-Resource-Policy": "cross-origin",
       "Cache-Control": "public, max-age=31536000, immutable",
       "Content-Security-Policy": "default-src 'none'; sandbox",
     });
-    try {
-      response.send(await localMediaStorage().read(key));
-    } catch (error) {
-      if (error instanceof Error && "code" in error && error.code === "ENOENT")
-        throw missing();
-      throw error;
-    }
+    response.send(bytes);
   });
   return router;
 }
@@ -346,7 +346,7 @@ function parseCsv(source: string) {
   return records;
 }
 
-export function catalogueRoutes() {
+export function catalogueRoutes(storage: MediaStorage) {
   const router = Router();
   router.get(
     "/products",
@@ -617,6 +617,7 @@ export function catalogueRoutes() {
       const media = await storeImage(
         Buffer.from(data, "base64"),
         name.replace(/[\\/]/g, "_"),
+        storage,
       );
       await auditCommerce(request, "media.upload", "media", media.id);
       response.status(201).json(success(media));

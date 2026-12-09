@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { Server } from "node:http";
 import { after, before, test } from "node:test";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
@@ -31,6 +34,7 @@ const password = "Test-only Long Password 492!";
 let env: Environment;
 let database: MongoMemoryReplSet | undefined;
 let server: Server | undefined;
+let mediaDirectory: string | undefined;
 let base = "";
 let admin: Credentials;
 const mail: MailMessage[] = [];
@@ -58,11 +62,20 @@ before(
       await bootstrap(env, { email: adminEmail, password }),
       "created",
     );
-    server = createApp(env, {
-      send: async (message) => {
-        mail.push(message);
-      },
-    }).listen(0, "127.0.0.1");
+    mediaDirectory = await mkdtemp(join(tmpdir(), "ecommerce-media-routes-"));
+    const previousMediaDirectory = process.env.COMMERCE_MEDIA_DIR;
+    process.env.COMMERCE_MEDIA_DIR = mediaDirectory;
+    try {
+      server = createApp(env, {
+        send: async (message) => {
+          mail.push(message);
+        },
+      }).listen(0, "127.0.0.1");
+    } finally {
+      if (previousMediaDirectory === undefined)
+        delete process.env.COMMERCE_MEDIA_DIR;
+      else process.env.COMMERCE_MEDIA_DIR = previousMediaDirectory;
+    }
     await once(server, "listening");
     const address = server.address();
     assert(address && typeof address !== "string");
@@ -79,6 +92,8 @@ after(async () => {
     });
   await disconnectDatabase();
   await database?.stop();
+  if (mediaDirectory)
+    await rm(mediaDirectory, { recursive: true, force: true });
 });
 function request(
   path: string,
@@ -528,6 +543,52 @@ test("invitation and reset expiration and single-use activation", async () => {
   assert.equal((await request("/auth/me", { credentials: own })).status, 401);
 });
 
+test("media upload enforces permissions and validation and preserves public URLs", async () => {
+  const body = { name: "Invalid image", data: "bm90IGFuIGltYWdl" };
+  const upload = (credentials?: Credentials, payload = body) =>
+    request("/commerce/media", { method: "POST", credentials, body: payload });
+
+  assert.equal((await upload()).status, 401);
+  const staff = await createStaff("media-without-permission@example.test");
+  assert.equal((await upload(await login(staff.email))).status, 403);
+  const invalid = await upload(admin);
+  assert.equal(invalid.status, 400);
+  assert.equal((await invalid.json()).error.code, "INVALID_IMAGE");
+
+  // A PNG header at a byte count that still fits the base64 request limit.
+  const oversized = Buffer.alloc(2_000_001);
+  Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(oversized);
+  oversized.write("IHDR", 12);
+  const rejected = await upload(admin, {
+    ...body,
+    data: oversized.toString("base64"),
+  });
+  assert.equal(rejected.status, 400);
+  assert.equal((await rejected.json()).error.code, "INVALID_IMAGE");
+
+  const data =
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j9r0AAAAASUVORK5CYII=";
+  const payload = { name: "Test PNG", data };
+  const image = await success<{ id: string; url: string }>(
+    await upload(admin, payload),
+    201,
+  );
+  assert.match(image.url, /^\/api\/v1\/shop\/media\/[a-f0-9]{64}\.png$/);
+  const repeated = await success<{ id: string; url: string }>(
+    await upload(admin, payload),
+    201,
+  );
+  assert.equal(repeated.id, image.id);
+  assert.equal(repeated.url, image.url);
+  const publicImage = await fetch(new URL(image.url, base));
+  assert.equal(publicImage.status, 200);
+  assert.equal(publicImage.headers.get("content-type"), "image/png");
+  assert.deepEqual(
+    Buffer.from(await publicImage.arrayBuffer()),
+    Buffer.from(data, "base64"),
+  );
+});
+
 test("production configuration requires verified TLS and production cookies are Secure", async () => {
   assert.throws(
     () =>
@@ -544,6 +605,7 @@ test("production configuration requires verified TLS and production cookies are 
   const secured = createApp({
     ...env,
     NODE_ENV: "production",
+    cloudinary: { cloudName: "unused", apiKey: "123", apiSecret: "unused" },
     adminOrigin: secureOrigin,
     corsOrigins: [secureOrigin],
   }).listen(0, "127.0.0.1");

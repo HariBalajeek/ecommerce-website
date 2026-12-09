@@ -11,6 +11,7 @@ import {
   catalogueRoutes,
   publicMediaRoutes,
 } from "../modules/commerce/catalogue.js";
+import { createMediaStorage } from "../modules/commerce/media-storage.js";
 import mongoose from "mongoose";
 import { Router } from "express";
 import type { Environment } from "../config/env.js";
@@ -33,6 +34,7 @@ export function apiRoutes(
   mail: MailProvider | undefined = mailProvider(env),
 ) {
   const router = Router();
+  const mediaStorage = createMediaStorage(env);
   router.use((_request, response, next) => {
     response.setHeader("Cache-Control", "no-store");
     next();
@@ -90,7 +92,7 @@ export function apiRoutes(
   router.use(
     "/commerce",
     auth,
-    catalogueRoutes(),
+    catalogueRoutes(mediaStorage),
     inventoryRoutes(),
     customerAdminRoutes(),
     orderAdminRoutes(env),
@@ -98,7 +100,7 @@ export function apiRoutes(
     automationRoutes(),
     analyticsRoutes(),
   );
-  router.use("/shop/media", publicMediaRoutes());
+  router.use("/shop/media", publicMediaRoutes(mediaStorage));
   router.use("/shop/account", customerRoutes(env));
   router.use("/shop", publicOrders(env), publicSiteRoutes(env));
   return router;

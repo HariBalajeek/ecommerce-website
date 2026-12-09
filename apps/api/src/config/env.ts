@@ -48,6 +48,9 @@ const environment = z.object({
     .pipe(z.number().max(30 * 86_400_000)),
   LOGIN_FAILURE_LIMIT: z.coerce.number().int().min(2).max(20).default(5),
   LOGIN_LOCK_MINUTES: z.coerce.number().int().min(1).max(120).default(15),
+  CLOUDINARY_CLOUD_NAME: blankOptional(z.string().regex(/^[a-zA-Z0-9_-]+$/)),
+  CLOUDINARY_API_KEY: blankOptional(z.string().regex(/^\d+$/)),
+  CLOUDINARY_API_SECRET: blankOptional(z.string().regex(/^\S+$/)),
   DEVELOPMENT_MAIL_DIR: blankOptional(z.string().min(1)),
 });
 
@@ -102,6 +105,21 @@ export function readEnv(source: NodeJS.ProcessEnv) {
     if (!encrypted || unsafe)
       throw new Error("Production MongoDB connections require verified TLS.");
   }
+  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } =
+    env;
+  const cloudinary =
+    CLOUDINARY_CLOUD_NAME && CLOUDINARY_API_KEY && CLOUDINARY_API_SECRET
+      ? {
+          cloudName: CLOUDINARY_CLOUD_NAME,
+          apiKey: CLOUDINARY_API_KEY,
+          apiSecret: CLOUDINARY_API_SECRET,
+        }
+      : undefined;
+  if (env.NODE_ENV === "production" && !cloudinary) {
+    throw new Error(
+      "Production requires CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.",
+    );
+  }
   const storefrontOrigin =
     env.STOREFRONT_ORIGIN ?? `http://localhost:${env.STOREFRONT_PORT}`;
   const corsOrigins = env.CORS_ORIGINS ?? [storefrontOrigin, adminOrigin];
@@ -109,6 +127,7 @@ export function readEnv(source: NodeJS.ProcessEnv) {
     throw new Error("CORS_ORIGINS must include ADMIN_ORIGIN.");
   return {
     ...env,
+    cloudinary,
     corsOrigins,
     adminOrigin,
     storefrontOrigin,

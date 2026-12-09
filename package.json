@@ -1,0 +1,44 @@
+{
+  "name": "ecommerce-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "^24.0.0",
+    "npm": "^11.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others --names storefront,admin,api \"npm run dev:storefront\" \"npm run dev:admin\" \"npm run dev:api\"",
+    "dev:storefront": "npm run dev -w @ecommerce/storefront",
+    "dev:admin": "npm run dev -w @ecommerce/admin",
+    "dev:api": "npm run dev -w @ecommerce/api",
+    "build": "npm run build --workspaces --if-present",
+    "start:api": "npm run start -w @ecommerce/api",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify:health": "node --env-file-if-exists=.env scripts/verify-health.mjs",
+    "test:ui": "playwright test",
+    "db:seed": "npm run db:seed -w @ecommerce/api",
+    "db:bootstrap": "npm run db:bootstrap -w @ecommerce/api",
+    "test:api": "npm run test -w @ecommerce/api",
+    "db:demo": "npm run db:demo -w @ecommerce/api",
+    "db:local": "npm run db:local -w @ecommerce/api",
+    "test:e2e": "node --import tsx --test tests/commerce.browser.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.0.0",
+    "concurrently": "10.1.0",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}

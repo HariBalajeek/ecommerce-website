@@ -1,0 +1,10 @@
+# Commerce features
+
+- **Catalogue.** Simple, variable and digital product records. Nested categories, brands, collections, tags, dynamic attributes, generated variant combinations, media, scheduled visibility, duplication, bulk status and featured changes, and a basic CSV format. Digital file delivery and full-field CSV round-tripping are pending.
+- **Inventory.** Warehouse availability, reservations, transfers, adjustments, low stock, movement history, suppliers and full purchase-order receipt. Partial purchase receipt and forecasting are pending.
+- **Customers and orders.** Separate customer sessions, profiles, saved addresses, history, staff tags/groups and lifetime value. Checkout persists product and price snapshots. Admin can create manual orders, update fulfilment, enter tracking, manage returns, record refunds, and print invoices and packing slips.
+- **Storefront.** Database-backed home, catalogue, category and collection views, search suggestions, price and brand filters, PDP galleries, variants, recently viewed items, comparison, wishlist, cart, guest and signed-in checkout, order tracking, returns, reviews, journal and CMS pages.
+- **Pricing.** Mock online payments, failed-payment retry and COD. Shipping supports country groups, flat, order-value, weight, free threshold and pickup rules. Promotion math supports fixed, percentage, shipping and buy-X-get-Y, with eligibility, limits, dates and stack controls.
+- **Site tools.** Three-panel visual builder, separate drafts, published history, restoration into drafts, 13 section types, media storage, theme presets, CMS entries, links and navigation. Rich text is rendered as safe plain text with line breaks.
+- **Operations.** Database-backed dashboard and reports, dates and comparison period, CSV trends, automation conditions/actions, business configuration, and RBAC. Generated automation notifications and tasks appear in admin. Saved views and external notification delivery are pending.
+- **Demo.** A repeatable seed provides 100 products, 50 fictional customers, 150 historical orders, variants, stock activity, payments, refunds, returns, media, content and a coupon.

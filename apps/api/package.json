@@ -1,0 +1,36 @@
+{
+  "name": "@ecommerce/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../../.env --import tsx src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "start": "node --env-file-if-exists=../../.env dist/server.js",
+    "db:seed": "node --env-file-if-exists=../../.env --import tsx src/cli/main.ts seed",
+    "db:bootstrap": "node --env-file-if-exists=../../.env --import tsx src/cli/main.ts bootstrap",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "db:demo": "node --env-file-if-exists=../../.env --import tsx src/cli/main.ts demo",
+    "db:local": "node --import tsx tests/local-mongo.ts"
+  },
+  "dependencies": {
+    "@ecommerce/types": "0.1.0",
+    "argon2": "0.45.2",
+    "cors": "^2.8.5",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.5",
+    "helmet": "^8.1.0",
+    "jose": "6.3.0",
+    "mongoose": "9.13.2",
+    "morgan": "^1.10.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.0",
+    "@types/express": "^5.0.0",
+    "@types/morgan": "^1.9.0",
+    "mongodb-memory-server": "11.4.0",
+    "tsx": "4.23.15"
+  }
+}

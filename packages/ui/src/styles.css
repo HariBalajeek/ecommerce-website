@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@source "./";
+
+:root {
+  --background: #f7f8fc;
+  --foreground: #182034;
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --primary: #5143cb;
+  --primary-foreground: #fff;
+  --muted: #f0f2f8;
+  --muted-foreground: #525d75;
+  --accent: #eeecff;
+  --accent-foreground: #4636bb;
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --destructive: oklch(0.51 0.19 25);
+  --border: #e0e4ee;
+  --input: var(--border);
+  --ring: var(--primary);
+  --radius: 0.75rem;
+  --surface: var(--card);
+  --success: #126344;
+  --success-surface: #e4f5ee;
+  --warning: #7d480c;
+  --warning-surface: #fff2dd;
+  --error: #a02338;
+  --error-surface: #ffeaee;
+  --info: #254b9f;
+  --info-surface: #eaf0ff;
+  --design-font: Inter, ui-sans-serif, system-ui, sans-serif;
+  --design-text-xs: 0.75rem;
+  --design-text-sm: 0.875rem;
+  --design-text-base: 1rem;
+  --design-text-2xl: 1.5rem;
+  --design-weight-medium: 500;
+  --design-weight-semibold: 600;
+  --design-space: 0.25rem;
+  --design-shadow: 0 12px 36px rgb(19 28 56 / 14%);
+  --control-height: 2.25rem;
+  --header-height: 4rem;
+  --sidebar-width: 15.75rem;
+  --sidebar-compact: 4.5rem;
+  --content-width: 96rem;
+  --duration-fast: 140ms;
+  --duration-normal: 200ms;
+  --chart-secondary: #8276de;
+  --chart-tertiary: #a5873c;
+  --chart-quaternary: #287b77;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #151825;
+  --foreground: #edf0f8;
+  --card: #1d2131;
+  --primary: #b5abff;
+  --primary-foreground: #211856;
+  --muted: #292e43;
+  --muted-foreground: #b6bfd5;
+  --accent: #302950;
+  --accent-foreground: #cec7ff;
+  --border: #3a425b;
+  --destructive: #ff9dad;
+  --success: #8cdec0;
+  --success-surface: #18392f;
+  --warning: #ffd18b;
+  --warning-surface: #45351f;
+  --error: #ffa8b6;
+  --error-surface: #48283a;
+  --info: #b4c9ff;
+  --info-surface: #283958;
+  --design-shadow: 0 12px 36px rgb(0 0 0 / 35%);
+  --chart-secondary: #9585ed;
+  --chart-tertiary: #d2a953;
+  --chart-quaternary: #66b9b1;
+}
+
+[data-motion="reduce"] {
+  --duration-fast: 0ms;
+  --duration-normal: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}
+
+@theme {
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
+
+@theme inline {
+  --font-sans: var(--design-font);
+  --text-xs: var(--design-text-xs);
+  --text-sm: var(--design-text-sm);
+  --text-base: var(--design-text-base);
+  --text-2xl: var(--design-text-2xl);
+  --font-weight-medium: var(--design-weight-medium);
+  --font-weight-semibold: var(--design-weight-semibold);
+  --spacing: var(--design-space);
+  --shadow-overlay: var(--design-shadow);
+  --color-surface: var(--surface);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-error: var(--error);
+  --color-error-surface: var(--error-surface);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}

@@ -1,0 +1,9 @@
+.storefront {
+  --background: #fbfaf7;
+  --foreground: #222d27;
+  --primary: #285b47;
+  --accent: #e8f2e9;
+  --accent-foreground: #285b47;
+  --ring: var(--primary);
+  --border: #dce7de;
+}

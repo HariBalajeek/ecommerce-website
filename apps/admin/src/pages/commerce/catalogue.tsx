@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router";
 import { useState, type FormEvent } from "react";
 import type {
   PageResult,
@@ -514,12 +515,12 @@ function ProductEditor({
             );
           })}
         {tab === "Inventory" && (
-          <a
+          <Link
             className="text-sm font-medium text-primary underline"
-            href="/inventory"
+            to="/inventory"
           >
             Open warehouse inventory after saving the product
-          </a>
+          </Link>
         )}
         {tab === "Variants" &&
           (draft.type === "variable" ? (
@@ -563,9 +564,12 @@ function ProductEditor({
                 />
               ))}
             </div>
-            <a className="text-sm text-primary underline" href="/media-library">
+            <Link
+              className="text-sm text-primary underline"
+              to="/media-library"
+            >
               Manage media library
-            </a>
+            </Link>
           </>
         )}
       </fieldset>

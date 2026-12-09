@@ -1,17 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { healthResponseSchema } from "@ecommerce/validation";
 
-declare const __DEFAULT_API_PORT__: string;
-const apiBaseUrl =
-  import.meta.env.VITE_API_BASE_URL ||
-  `http://localhost:${__DEFAULT_API_PORT__}/api/v1`;
+import { apiBaseUrl } from "../auth/client";
 
 export function useApiHealth() {
   return useQuery({
     queryKey: ["api-health", apiBaseUrl],
     retry: false,
     queryFn: async ({ signal }) => {
-      const response = await fetch(`${apiBaseUrl.replace(/\/$/, "")}/health`, {
+      const response = await fetch(`${apiBaseUrl}/health`, {
         signal,
       });
       if (!response.ok)

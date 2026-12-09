@@ -10,8 +10,8 @@ export function frontendConfig(
   defaultPort: number,
   build?: UserConfig["build"],
 ) {
-  return defineConfig(({ mode }) => {
-    const env = loadEnv(mode, envDir, "");
+  return defineConfig(({ command, mode }) => {
+    const env = loadEnv(mode, envDir, [portKey, "API_PORT"]);
     const port = Number(env[portKey] ?? defaultPort);
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
       throw new Error(`${portKey} must be an integer between 1 and 65535.`);
@@ -23,7 +23,13 @@ export function frontendConfig(
       plugins: [react(), tailwindcss()],
       resolve: { tsconfigPaths: true },
       server: { port, strictPort: true },
-      define: { __DEFAULT_API_PORT__: JSON.stringify(env.API_PORT ?? "4000") },
+      define: {
+        __DEFAULT_API_BASE_URL__: JSON.stringify(
+          command === "serve"
+            ? `http://localhost:${env.API_PORT ?? "4000"}/api/v1`
+            : "/api/v1",
+        ),
+      },
     };
   });
 }

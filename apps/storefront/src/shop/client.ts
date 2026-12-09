@@ -1,10 +1,10 @@
 import type { ApiResponse } from "@ecommerce/types";
 
-declare const __DEFAULT_API_PORT__: string;
-const baseUrl = (
-  import.meta.env.VITE_API_BASE_URL ||
-  `http://localhost:${__DEFAULT_API_PORT__}/api/v1`
-).replace(/\/$/, "");
+declare const __DEFAULT_API_BASE_URL__: string;
+const baseUrl = new URL(
+  import.meta.env.VITE_API_BASE_URL || __DEFAULT_API_BASE_URL__,
+  window.location.origin,
+).href.replace(/\/$/, "");
 export const mediaUrl = (path: string) => new URL(path, baseUrl).href;
 
 export class ShopError extends Error {

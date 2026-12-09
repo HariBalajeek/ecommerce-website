@@ -129,7 +129,7 @@ const modulePages = {
   "/audit-logs": <AuditPage />,
 } as Record<string, React.ReactNode>;
 
-const router = createBrowserRouter([
+const routes: Parameters<typeof createBrowserRouter>[0] = [
   { path: "/login", element: <AuthPage key="login" mode="login" /> },
   {
     path: "/forgot-password",
@@ -217,7 +217,11 @@ const router = createBrowserRouter([
       },
     ],
   },
-]);
+];
+
+const router = createBrowserRouter(routes, {
+  basename: import.meta.env.BASE_URL.replace(/\/$/, "") || "/",
+});
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing application root");

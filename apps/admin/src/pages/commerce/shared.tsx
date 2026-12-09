@@ -21,14 +21,10 @@ import {
   primaryClass,
 } from "@ecommerce/ui/components/page";
 import { useAuth } from "../../auth/context";
-import { adminApi } from "../../auth/client";
+import { adminApi, apiBaseUrl } from "../../auth/client";
 import { usePreferences } from "../../state/preferences-provider";
 
-declare const __DEFAULT_API_PORT__: string;
-const api =
-  import.meta.env.VITE_API_BASE_URL ||
-  `http://localhost:${__DEFAULT_API_PORT__}/api/v1`;
-export const assetUrl = (path: string) => new URL(path, api).href;
+export const assetUrl = (path: string) => new URL(path, apiBaseUrl).href;
 export const commerce = <T,>(
   path: string,
   options?: Parameters<typeof adminApi>[1],

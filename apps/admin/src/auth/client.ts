@@ -1,10 +1,10 @@
 import type { ApiResponse, AuthUser } from "@ecommerce/types";
 
-declare const __DEFAULT_API_PORT__: string;
-const base = (
-  import.meta.env.VITE_API_BASE_URL ||
-  `http://localhost:${__DEFAULT_API_PORT__}/api/v1`
-).replace(/\/$/, "");
+declare const __DEFAULT_API_BASE_URL__: string;
+export const apiBaseUrl = new URL(
+  import.meta.env.VITE_API_BASE_URL || __DEFAULT_API_BASE_URL__,
+  window.location.origin,
+).href.replace(/\/$/, "");
 type Credentials = { accessToken: string; user: AuthUser };
 type Options = { method?: string; body?: unknown; signal?: AbortSignal };
 type Listener = (user: AuthUser | null, reason?: string) => void;
@@ -34,7 +34,7 @@ function publish(credentials: Credentials | null, reason?: string) {
   for (const listener of listeners) listener(credentials?.user ?? null, reason);
 }
 async function response(path: string, options: Options, bearer?: string) {
-  return fetch(base + path, {
+  return fetch(apiBaseUrl + path, {
     method: options.method ?? "GET",
     signal: options.signal,
     credentials: "include",

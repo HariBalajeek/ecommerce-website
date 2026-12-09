@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../../.env --import tsx src/server.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node -e \"const fs = require('node:fs'); fs.writeFileSync('dist/package.json', JSON.stringify({ type: require('./package.json').type }) + '\\n')\"",
     "typecheck": "tsc --noEmit",
     "start": "node --env-file-if-exists=../../.env dist/server.js",
     "db:seed": "node --env-file-if-exists=../../.env --import tsx src/cli/main.ts seed",
